@@ -10,7 +10,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 LIVE_URL = "https://anmit436-cell.github.io/mmc-invitation-video/"
 
@@ -21,8 +21,8 @@ def verify_live_url(url: str) -> tuple[bool, str]:
     try:
         with urllib.request.urlopen(req, timeout=15) as resp:
             status = getattr(resp, "status", resp.getcode())
-            body = resp.read(4096).decode("utf-8", errors="ignore")
-            if status == 200 and "MISHRA MILK CENTER" in body:
+            body = resp.read().decode("utf-8", errors="ignore")
+            if status == 200 and "MISHRA MILK CENTER" in body.upper():
                 return True, f"HTTP {status} OK (verified MISHRA MILK CENTER page)"
             return False, f"Unexpected response: HTTP {status}"
     except urllib.error.HTTPError as exc:
@@ -104,7 +104,9 @@ def build_poster_png(root_dir: Path, qr_png: Path, dist_dir: Path, url: str) -> 
         target_h = 390
         ratio = target_h / logo.height
         logo = logo.resize((int(logo.width * ratio), target_h), Image.Resampling.LANCZOS)
-        poster.paste(logo, ((w - logo.width) // 2, y_cursor))
+        lx, ly = (w - logo.width) // 2, y_cursor
+        bg_crop = poster.crop((lx, ly, lx + logo.width, ly + logo.height))
+        poster.paste(ImageChops.multiply(bg_crop, logo), (lx, ly))
         y_cursor += target_h + 75
 
     serif_bold = load_font(
