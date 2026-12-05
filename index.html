@@ -780,7 +780,7 @@ html,body{
 
 <canvas id="cf"></canvas>
 <div class="toast" id="toast"></div>
-<audio id="bgMusic" src="assets/bg-music.mp3" loop preload="auto" playsinline></audio>
+<audio id="bgMusic" src="assets/bg-music.mp3" autoplay loop preload="auto" playsinline></audio>
 
 <script>
 /* =====================================================================
@@ -998,6 +998,7 @@ const bgMusic = $('#bgMusic');
 let musicStarted = false;
 function startMusic() {
   if (!bgMusic || musicStarted) return;
+  bgMusic.loop = true;
   try { bgMusic.volume = 0.65; } catch (e) {}
   const p = bgMusic.play();
   if (p && typeof p.then === 'function') {
@@ -1006,6 +1007,17 @@ function startMusic() {
     musicStarted = true;
   }
 }
+if (bgMusic) {
+  bgMusic.addEventListener('ended', () => {
+    bgMusic.currentTime = 0;
+    bgMusic.play().catch(() => {});
+  });
+}
+['pointerdown', 'touchstart', 'click', 'keydown'].forEach(ev => {
+  window.addEventListener(ev, startMusic, { capture: true, passive: true });
+});
+startMusic();
+document.addEventListener('DOMContentLoaded', startMusic);
 document.addEventListener('visibilitychange', () => {
   if (!bgMusic || !musicStarted) return;
   if (document.hidden) bgMusic.pause();
