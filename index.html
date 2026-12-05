@@ -780,6 +780,7 @@ html,body{
 
 <canvas id="cf"></canvas>
 <div class="toast" id="toast"></div>
+<audio id="bgMusic" src="assets/bg-music.mp3" loop preload="auto" playsinline></audio>
 
 <script>
 /* =====================================================================
@@ -793,7 +794,7 @@ html,body{
    ===================================================================== */
 const CONFIG = {
   shopName: "MISHRA MILK CENTER",
-  eventDate: "",
+  eventDate: "2026-12-11",
   eventTime: "",
   address: "G-6 VACANZA BAZZAR PANDESRA SURAT GUJARAT",
   mapsLink: "https://www.google.com/maps/search/?api=1&query=G-6+VACANZA+BAZZAR+PANDESRA+SURAT+GUJARAT",
@@ -993,9 +994,28 @@ env.addEventListener('keydown', e => {
 });
 setEnvelopeInteractive(false);
 
+const bgMusic = $('#bgMusic');
+let musicStarted = false;
+function startMusic() {
+  if (!bgMusic || musicStarted) return;
+  try { bgMusic.volume = 0.65; } catch (e) {}
+  const p = bgMusic.play();
+  if (p && typeof p.then === 'function') {
+    p.then(() => { musicStarted = true; }).catch(() => {});
+  } else {
+    musicStarted = true;
+  }
+}
+document.addEventListener('visibilitychange', () => {
+  if (!bgMusic || !musicStarted) return;
+  if (document.hidden) bgMusic.pause();
+  else bgMusic.play().catch(() => {});
+});
+
 function chooseLanguage(lang) {
   if (langChosen) return;
   langChosen = true;
+  startMusic();
   applyLanguage(lang);
   langModal.classList.add('leaving');
   langModal.setAttribute('aria-hidden', 'true');
@@ -1015,6 +1035,7 @@ document.querySelectorAll('[data-choose-lang]').forEach(btn => {
 async function openInv() {
   if (!langChosen || busy || opened) return;
   busy = true;
+  startMusic();
   const seq = ++animSeq;
   setEnvelopeInteractive(false);
   const g = geom();
