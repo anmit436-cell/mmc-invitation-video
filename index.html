@@ -463,13 +463,16 @@ html,body{
 
 .ci{
   position:absolute;
-  inset:max(22px,5vmin) max(20px,5.5vmin) calc(84px + env(safe-area-inset-bottom));
+  inset:max(18px,4vmin) max(18px,5vmin) calc(82px + env(safe-area-inset-bottom));
   display:flex;
   flex-direction:column;
   align-items:center;
   justify-content:space-evenly;
+  overflow-y:auto;
+  scrollbar-width:none;
 }
-.ci img{height:clamp(60px,14vmin,150px);mix-blend-mode:multiply}
+.ci::-webkit-scrollbar{display:none}
+.ci img{height:clamp(54px,12vmin,130px);mix-blend-mode:multiply}
 .rv{
   opacity:0;
   transform:translateY(12px);
@@ -520,28 +523,30 @@ html,body{
 .dt{
   width:100%;
   display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));
-  gap:2.2vmin;
-  max-width:min(94%,980px);
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));
+  gap:1.8vmin 3vmin;
+  max-width:min(96%,1160px);
 }
+.dt>div:last-child{grid-column:1 / -1}
 .dt b{
   display:block;
-  font:600 clamp(12px,2vmin,18px)/1.3 'Playfair Display','Noto Sans Devanagari',serif;
+  font:600 clamp(14px,2.4vmin,22px)/1.25 'Playfair Display','Noto Sans Devanagari',serif;
   letter-spacing:.22em;
   color:var(--gold);
-  margin-bottom:4px;
+  margin-bottom:5px;
 }
 .dt span{
   font-family:'Montserrat','Noto Sans Devanagari',sans-serif;
-  font-size:clamp(16px,2.8vmin,26px);
-  font-weight:500;
+  font-size:clamp(19px,3.2vmin,32px);
+  font-weight:600;
   line-height:1.22;
   font-variant-numeric:lining-nums tabular-nums;
 }
 #d1,#d2{
-  font-size:clamp(22px,4.2vmin,40px);
-  font-weight:600;
+  font-size:clamp(28px,5.4vmin,58px);
+  font-weight:700;
   letter-spacing:.03em;
+  line-height:1.15;
 }
 .soon{
   display:inline-block;
@@ -553,9 +558,10 @@ html,body{
   border-radius:20px;
 }
 .cd{
-  font:600 clamp(16px,3.2vmin,30px)/1.2 'Playfair Display','Noto Sans Devanagari',serif;
+  font:700 clamp(20px,3.8vmin,36px)/1.2 'Montserrat','Noto Sans Devanagari',sans-serif;
   color:var(--red);
-  letter-spacing:.06em;
+  letter-spacing:.05em;
+  font-variant-numeric:lining-nums tabular-nums;
 }
 
 /* Landing light effects */
@@ -893,11 +899,9 @@ function applyLanguage(lang) {
   const when = CONFIG.eventDate ? new Date(CONFIG.eventDate + 'T' + (CONFIG.eventTime || '00:00')) : null;
   const hasD = when && !isNaN(when);
 
-  const fmtDate = d => [
-    String(d.getDate()).padStart(2, '0'),
-    String(d.getMonth() + 1).padStart(2, '0'),
-    String(d.getFullYear()).slice(-2)
-  ].join('/');
+  const fmtDate = d => currentLang === 'hi'
+    ? d.toLocaleDateString('hi-IN', { day: 'numeric', month: 'long', year: 'numeric' })
+    : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase();
 
   $('#d1').textContent = hasD ? fmtDate(when) : X.tbd;
   $('#d2').textContent = hasD && CONFIG.eventTime ? when.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }) : X.tbd;
