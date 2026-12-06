@@ -523,11 +523,10 @@ html,body{
 .dt{
   width:100%;
   display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));
-  gap:1.8vmin 3vmin;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));
+  gap:2vmin 2.8vmin;
   max-width:min(96%,1160px);
 }
-.dt>div:last-child{grid-column:1 / -1}
 .dt b{
   display:block;
   font:600 clamp(14px,2.4vmin,22px)/1.25 'Playfair Display','Noto Sans Devanagari',serif;
@@ -537,13 +536,13 @@ html,body{
 }
 .dt span{
   font-family:'Montserrat','Noto Sans Devanagari',sans-serif;
-  font-size:clamp(19px,3.2vmin,32px);
+  font-size:clamp(18px,3vmin,30px);
   font-weight:600;
   line-height:1.22;
   font-variant-numeric:lining-nums tabular-nums;
 }
 #d1,#d2{
-  font-size:clamp(28px,5.4vmin,58px);
+  font-size:clamp(28px,5.2vmin,56px);
   font-weight:700;
   letter-spacing:.03em;
   line-height:1.15;
@@ -899,9 +898,11 @@ function applyLanguage(lang) {
   const when = CONFIG.eventDate ? new Date(CONFIG.eventDate + 'T' + (CONFIG.eventTime || '00:00')) : null;
   const hasD = when && !isNaN(when);
 
-  const fmtDate = d => currentLang === 'hi'
-    ? d.toLocaleDateString('hi-IN', { day: 'numeric', month: 'long', year: 'numeric' })
-    : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase();
+  const fmtDate = d => [
+    String(d.getDate()).padStart(2, '0'),
+    String(d.getMonth() + 1).padStart(2, '0'),
+    String(d.getFullYear()).slice(-2)
+  ].join('/');
 
   $('#d1').textContent = hasD ? fmtDate(when) : X.tbd;
   $('#d2').textContent = hasD && CONFIG.eventTime ? when.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }) : X.tbd;
