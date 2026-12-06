@@ -795,7 +795,7 @@ html,body{
 const CONFIG = {
   shopName: "MISHRA MILK CENTER",
   eventDate: "2026-12-11",
-  eventTime: "",
+  eventTime: "14:00",
   address: "G-6 VACANZA BAZZAR PANDESRA SURAT GUJARAT",
   mapsLink: "https://www.google.com/maps/search/?api=1&query=G-6+VACANZA+BAZZAR+PANDESRA+SURAT+GUJARAT",
   whatsapp: "",
@@ -878,12 +878,17 @@ function applyLanguage(lang) {
     if (X[e.dataset.t] !== undefined) e.textContent = X[e.dataset.t];
   });
 
-  const loc = currentLang === 'hi' ? 'hi-IN' : 'en-IN';
   const when = CONFIG.eventDate ? new Date(CONFIG.eventDate + 'T' + (CONFIG.eventTime || '00:00')) : null;
   const hasD = when && !isNaN(when);
 
-  $('#d1').textContent = hasD ? when.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : X.tbd;
-  $('#d2').textContent = hasD && CONFIG.eventTime ? when.toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit' }) : X.tbd;
+  const fmtDate = d => [
+    String(d.getDate()).padStart(2, '0'),
+    String(d.getMonth() + 1).padStart(2, '0'),
+    String(d.getFullYear()).slice(-2)
+  ].join('/');
+
+  $('#d1').textContent = hasD ? fmtDate(when) : X.tbd;
+  $('#d2').textContent = hasD && CONFIG.eventTime ? when.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }) : X.tbd;
   $('#d3').textContent = CONFIG.address || X.tbu;
 
   const d4 = $('#d4');
